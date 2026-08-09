@@ -14,6 +14,8 @@ import { useServerGame } from '../hooks/serverGame.ts';
 
 export const SHOW_DEBUG_UI = !!import.meta.env.VITE_SHOW_DEBUG_UI;
 
+const embed = new URLSearchParams(window.location.search).has('embed');
+
 export default function Game() {
   const convex = useConvex();
   const [selectedElement, setSelectedElement] = useState<{
@@ -39,6 +41,46 @@ export default function Game() {
   if (!worldId || !engineId || !game) {
     return null;
   }
+
+  // Embed mode (dashboard tile): the map fills the whole container and the
+  // citizen profile is a floating Earthfolk card that appears on click.
+  if (embed) {
+    return (
+      <div className="relative w-full grow min-h-0">
+        <div className="absolute inset-0" ref={gameWrapperRef}>
+          <Stage width={width} height={height} options={{ backgroundColor: 0xfdf6ec }}>
+            <ConvexProvider client={convex}>
+              <PixiGame
+                game={game}
+                worldId={worldId}
+                engineId={engineId}
+                width={width}
+                height={height}
+                historicalTime={historicalTime}
+                setSelectedElement={setSelectedElement}
+              />
+            </ConvexProvider>
+          </Stage>
+        </div>
+        {selectedElement && (
+          <div
+            className="absolute top-3 right-3 bottom-3 w-80 max-w-[45%] overflow-y-auto p-4 border-[3px] border-[#1E1E1E] bg-[#26221C] text-[#FDF6EC] shadow-[6px_6px_0_rgba(30,30,30,0.55)]"
+            ref={scrollViewRef}
+          >
+            <PlayerDetails
+              worldId={worldId}
+              engineId={engineId}
+              game={game}
+              playerId={selectedElement?.id}
+              setSelectedElement={setSelectedElement}
+              scrollViewRef={scrollViewRef}
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
       {SHOW_DEBUG_UI && <DebugTimeManager timeManager={timeManager} width={200} height={100} />}
@@ -47,7 +89,7 @@ export default function Game() {
         <div className="relative overflow-hidden bg-brown-900" ref={gameWrapperRef}>
           <div className="absolute inset-0">
             <div className="container">
-              <Stage width={width} height={height} options={{ backgroundColor: 0x7ab5ff }}>
+              <Stage width={width} height={height} options={{ backgroundColor: 0xfdf6ec }}>
                 {/* Re-propagate context because contexts are not shared between renderers.
 https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-531549215 */}
                 <ConvexProvider client={convex}>
