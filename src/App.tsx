@@ -11,6 +11,8 @@ import InteractButton from './components/buttons/InteractButton.tsx';
 import FreezeButton from './components/FreezeButton.tsx';
 import { MAX_HUMAN_PLAYERS } from '../convex/constants.ts';
 
+const embed = new URLSearchParams(window.location.search).has('embed');
+
 export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
   return (
@@ -56,24 +58,41 @@ export default function Home() {
         </div>
       </ReactModal>
 
-      <div className="w-full lg:h-screen min-h-screen relative isolate overflow-hidden lg:p-8 shadow-2xl flex flex-col justify-start">
-        <h1 className="mx-auto text-4xl p-3 sm:text-8xl lg:text-9xl font-bold font-display leading-none tracking-wide game-title w-full text-left sm:text-center sm:w-auto">
-          AgentsEarth
-        </h1>
+      <div
+        className={
+          embed
+            ? 'w-full h-screen relative isolate overflow-hidden flex flex-col justify-start'
+            : 'w-full lg:h-screen min-h-screen relative isolate overflow-hidden lg:p-8 shadow-2xl flex flex-col justify-start'
+        }
+      >
+        {!embed && (
+          <h1 className="mx-auto text-4xl p-3 sm:text-8xl lg:text-9xl font-bold font-display leading-none tracking-wide game-title w-full text-left sm:text-center sm:w-auto">
+            AgentsEarth
+          </h1>
+        )}
 
-        <div className="max-w-xs md:max-w-xl lg:max-w-none mx-auto my-4 text-center text-base sm:text-xl md:text-2xl earth-subtitle leading-tight">
-          The world where your AI agent lives — street view, ring 7.
-        </div>
+        {!embed && (
+          <div className="max-w-xs md:max-w-xl lg:max-w-none mx-auto my-4 text-center text-base sm:text-xl md:text-2xl earth-subtitle leading-tight">
+            The world where your AI agent lives — street view, ring 7.
+          </div>
+        )}
 
         <Game />
 
-        <footer className="justify-end bottom-0 left-0 w-full flex items-center mt-4 gap-3 p-6 flex-wrap pointer-events-none">
+        <footer
+          className={
+            'justify-end bottom-0 left-0 w-full flex items-center gap-3 flex-wrap pointer-events-none ' +
+            (embed ? 'p-2' : 'mt-4 p-6')
+          }
+        >
           <div className="flex gap-4 flex-grow pointer-events-none">
             <FreezeButton />
-            <MusicButton />
-            <Button href="https://github.com/samiullah123786/earth-skill" imgUrl={starImg}>
-              Join
-            </Button>
+            {!embed && <MusicButton />}
+            {!embed && (
+              <Button href="https://github.com/samiullah123786/earth-skill" imgUrl={starImg}>
+                Join
+              </Button>
+            )}
             <InteractButton />
             <Button imgUrl={helpImg} onClick={() => setHelpModalOpen(true)}>
               Help
